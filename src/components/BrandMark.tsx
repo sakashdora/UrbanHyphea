@@ -11,20 +11,20 @@ export function UrbanHyphaeLogo({ className = '', showSubtext = false }: LogoPro
   return (
     <span className={`inline-flex items-center gap-3 shrink-0 ${className}`}>
       {/* Authentic Brand Logo Image */}
-      <div className="relative w-9 h-9 md:w-10 md:h-10 rounded-xl overflow-hidden border border-[#e5e7eb] shadow-sm flex items-center justify-center bg-white transition-transform duration-200 group-hover:scale-105">
+      <div className="relative w-9 h-9 md:w-10 md:h-10 rounded overflow-hidden border border-[#d6ded2] flex items-center justify-center bg-white">
         <img
           src={SITE_IMAGES.logoUrbanHyphae}
-          alt="Urban Hyphae Logo"
+          alt=""
           className="w-full h-full object-cover"
         />
       </div>
 
       <span className="flex flex-col leading-none">
-        <span className="font-display text-lg md:text-[21px] font-bold tracking-[0.08em] text-[#0b5e1e] uppercase whitespace-nowrap">
+        <span className="font-display text-[22px] md:text-[24px] font-semibold text-[#284935] whitespace-nowrap">
           Urban Hyphae
         </span>
         {showSubtext && (
-          <span className="font-mono text-[9px] md:text-[9.5px] tracking-[0.16em] text-[#6b7280] uppercase mt-1 whitespace-nowrap">
+          <span className="text-[10px] text-[#4d5b4f] mt-1 whitespace-nowrap">
             Bioscience Pvt. Ltd.
           </span>
         )}
@@ -33,31 +33,8 @@ export function UrbanHyphaeLogo({ className = '', showSubtext = false }: LogoPro
   );
 }
 
-interface SectionEyebrowProps {
-  label: string;
-  tone?: 'primary' | 'muted';
-  withTrailingLine?: boolean;
-}
-
-export function SectionEyebrow({
-  label,
-  tone = 'primary',
-  withTrailingLine = false,
-}: SectionEyebrowProps) {
-  const textColor = tone === 'primary' ? 'text-[#0b5e1e]' : 'text-[#6b7280]';
-  const lineColor = 'bg-[#0b5e1e]/40';
-
-  return (
-    <div className="inline-flex items-center gap-3 mb-3">
-      <span className={`w-6 h-px ${lineColor}`} aria-hidden="true" />
-      <span
-        className={`font-sans text-[11px] font-bold tracking-[0.2em] uppercase ${textColor}`}
-      >
-        {label}
-      </span>
-      {withTrailingLine && <span className={`w-6 h-px ${lineColor}`} aria-hidden="true" />}
-    </div>
-  );
+export function SectionEyebrow({ label }: { label: string }) {
+  return <p className="material-label inline-block mb-3">{label}</p>;
 }
 
 interface MediaImageProps {

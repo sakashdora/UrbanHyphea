@@ -1,0 +1,779 @@
+.material-shell {
+  width: min(1256px, calc(100% - 80px));
+  margin-inline: auto;
+}
+
+.material-hero,
+.material-formats,
+.material-applications,
+.material-prototypes-list,
+.material-projects {
+  padding-block: clamp(52px, 6vw, 88px);
+}
+
+.material-hero {
+  background: #f2f1e8;
+  color: #202c24;
+}
+
+.material-hero-home .material-hero-copy > * {
+  will-change: transform, opacity;
+}
+
+.material-hero-products {
+  background: #eaf0e6;
+}
+
+.material-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.material-label {
+  color: #34523b;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.material-hero h1,
+.material-section-header h2,
+.material-product-brief h2,
+.material-invitation h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.material-hero h1 {
+  margin-top: 16px;
+  font-size: clamp(3.25rem, 5.05vw, 5rem);
+  text-wrap: balance;
+}
+
+.material-hero-copy > p:not(.material-label) {
+  max-width: 45ch;
+  margin-top: 20px;
+  color: #4d5b4f;
+  line-height: 1.7;
+}
+
+.material-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 24px;
+}
+
+:is(.material-hero, .material-invitation, .material-application-dialog) .btn {
+  min-height: 46px;
+  border-radius: 4px;
+  box-shadow: none;
+  white-space: normal;
+}
+
+:is(.material-hero, .material-invitation, .material-application-dialog) .btn svg,
+.material-shell .btn-link svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke-width: 1.5;
+}
+
+.material-hero-image {
+  padding: 8px 8px 0;
+  border: 1px solid #cdd5c7;
+}
+
+.material-hero-image img {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  height: auto;
+  object-fit: cover;
+  object-position: 50% 69%;
+}
+
+.material-hero-products .material-hero-image img {
+  aspect-ratio: 3 / 2;
+  object-position: center;
+}
+
+.material-hero-image figcaption {
+  padding: 10px 4px;
+  color: #4d5b4f;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.material-section-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #d6ded2;
+}
+
+.material-section-header h2,
+.material-invitation h2 {
+  font-size: clamp(2.5rem, 4.5vw, 4rem);
+}
+
+.material-section-header > p {
+  max-width: 36ch;
+}
+
+:is(.material-section-header, .material-format, .material-format-card, .material-application-card, .material-sample) p {
+  color: #4d5b4f;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.material-formats,
+.material-prototypes-list {
+  background: #fff;
+}
+
+.material-format-grid,
+.material-application-grid,
+.material-brief-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.material-application-grid,
+.material-brief-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.material-format-card {
+  background: #f7f7f1;
+  transition: background-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.material-format-card > img,
+.material-application-card > img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.material-format-card > div {
+  padding: 24px;
+}
+
+:is(.material-format-card, .material-application-card, .material-format, .material-sample) h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 3vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+:is(.material-format-card, .material-application-card, .material-format, .material-sample) h3 + p {
+  margin-top: 8px;
+}
+
+:is(.material-format-card, .material-application-card, .material-format, .material-sample) .btn-link {
+  min-height: 44px;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.material-projects,
+.material-applications {
+  background: #f7f7f1;
+}
+
+.material-format {
+  padding-top: 16px;
+  border-top: 1px solid #d6ded2;
+}
+
+.material-product-brief {
+  padding-block: 44px;
+  background: #fff;
+}
+
+.material-product-brief h2 {
+  font-size: clamp(2.25rem, 3.8vw, 3.5rem);
+}
+
+.material-application-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #d6ded2;
+  transition: border-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.material-application-card:hover {
+  border-bottom-color: #8ea589;
+}
+
+.material-application-card > img {
+  aspect-ratio: 4 / 3;
+  margin-bottom: 20px;
+}
+
+.material-application-card > p {
+  flex: 1;
+}
+
+.material-application-dialog {
+  width: min(540px, calc(100% - 32px));
+  max-height: min(640px, calc(100% - 32px));
+  margin: auto;
+  padding: clamp(20px, 5vw, 36px);
+  border: 1px solid #d6ded2;
+  border-radius: 4px;
+  background: #fff;
+  color: #202c24;
+}
+
+.material-application-dialog::backdrop {
+  background: rgb(19 34 26 / 65%);
+}
+
+.material-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+}
+
+.material-dialog-header h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.material-dialog-header > button {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid #d6ded2;
+  border-radius: 4px;
+}
+
+.material-dialog-header svg {
+  width: 20px;
+}
+
+.material-application-dialog > p {
+  margin-top: 12px;
+  color: #4d5b4f;
+  line-height: 1.65;
+}
+
+.material-application-dialog > h3 {
+  margin-top: 20px;
+  font-weight: 600;
+}
+
+.material-application-dialog > ul {
+  margin-block: 8px 20px;
+  padding-inline-start: 20px;
+  list-style: disc;
+  color: #4d5b4f;
+  line-height: 1.65;
+}
+
+.material-sample-list {
+  border-top: 1px solid #d6ded2;
+}
+
+.material-sample {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px 24px;
+  padding-block: 20px;
+  border-bottom: 1px solid #d6ded2;
+  transition: border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.material-sample:hover {
+  border-bottom-color: #9ab094;
+}
+
+.material-sample img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.material-sample .material-label {
+  margin-bottom: 4px;
+  color: #34523b;
+  font-size: 0.8125rem;
+}
+
+.material-invitation {
+  padding-block: 48px;
+  background: #e7ede2;
+  color: #202c24;
+}
+
+.material-invitation-grid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+
+.material-invitation p {
+  max-width: 60ch;
+  margin-top: 12px;
+  color: #4d5b4f;
+  line-height: 1.65;
+}
+
+.material-invitation .material-actions {
+  flex: none;
+  margin: 0;
+}
+
+.material-invitation .btn {
+  flex-shrink: 0;
+}
+
+.material-footer {
+  padding-block: 48px 24px;
+  border-top: 1px solid #d6ded2;
+  background: #f7f7f1;
+  color: #4d5b4f;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.material-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, .75fr) minmax(0, 1fr);
+  gap: 24px 40px;
+}
+
+.material-footer-grid p {
+  max-width: 38ch;
+  margin-top: 16px;
+}
+
+.material-footer address,
+.material-footer-nav {
+  display: grid;
+  gap: 6px 16px;
+  align-content: start;
+  justify-items: start;
+  font-style: normal;
+}
+
+.material-footer-nav {
+  grid-template-columns: repeat(2, auto);
+}
+
+.material-footer-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 28px;
+  padding-top: 12px;
+  border-top: 1px solid #d6ded2;
+  font-size: 0.75rem;
+}
+
+.material-footer :is(a, button):hover {
+  color: #244b30;
+  text-decoration: underline;
+}
+
+.material-footer :is(button, address a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.material-footer button {
+  min-height: 44px;
+}
+
+.material-footer svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 960px) {
+  .material-shell {
+    width: calc(100% - 56px);
+  }
+
+  .material-hero h1 {
+    font-size: clamp(2.75rem, 6.3vw, 4.75rem);
+  }
+
+  .material-application-grid,
+  .material-brief-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .material-invitation-grid {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 680px) {
+  .material-shell {
+    width: calc(100% - 36px);
+  }
+
+  .material-hero-grid,
+  .material-format-grid,
+  .material-application-grid,
+  .material-brief-grid,
+  .material-footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .material-section-header {
+    flex-direction: column;
+    align-items: start;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+  }
+
+  .material-section-header h1,
+  .material-contact h1 {
+    font-size: clamp(2.125rem, 8.8vw, 3rem);
+  }
+
+  .material-section-header h2,
+  .material-invitation h2 {
+    font-size: clamp(1.875rem, 7.6vw, 2.5rem);
+  }
+
+  .material-product-brief h2 {
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+  }
+
+  .material-hero {
+    padding-block: 28px 36px;
+  }
+
+  .material-hero h1 {
+    font-size: clamp(2.125rem, 8.8vw, 3.25rem);
+  }
+
+  .material-hero .btn {
+    padding-inline: 14px;
+    font-size: 0.875rem;
+  }
+
+  .material-sample {
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: start;
+    gap: 4px 12px;
+  }
+
+  .material-sample > button {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 0;
+  }
+
+  .material-format-card > div {
+    padding: 16px;
+  }
+
+  .material-footer-nav {
+    justify-content: start;
+    column-gap: 32px;
+  }
+}
+
+.material-technology,
+.material-contact {
+  padding-block: clamp(52px, 6vw, 88px);
+  background: #f2f1e8;
+}
+
+.material-section-header h1,
+.material-contact h1 {
+  max-width: 19ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.875rem, 6vw, 4.75rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.material-technology-grid,
+.material-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(24px, 5vw, 72px);
+}
+
+.material-technology figure {
+  border: 1px solid #d6ded2;
+  background: #fff;
+}
+
+.material-technology figure img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.material-technology figcaption {
+  padding: 12px;
+  color: #4d5b4f;
+  font-size: .8125rem;
+}
+
+.material-process-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.material-process-controls button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #d6ded2;
+  border-radius: 4px;
+  background: #fff;
+  color: #34523b;
+  font-size: .875rem;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
+}
+
+.material-process-controls button:hover {
+  background: #e7ede2;
+}
+
+.material-process-controls button[aria-pressed="true"] {
+  background: #284935;
+  color: #fff;
+}
+
+.material-process-step,
+.material-inquiry {
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid #d6ded2;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.material-process-step h2,
+.material-inquiry h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 3.5vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.06;
+}
+
+.material-process-step p,
+.material-contact-details > p,
+.material-inquiry p {
+  margin-top: 12px;
+  color: #4d5b4f;
+  font-size: .9375rem;
+  line-height: 1.65;
+}
+
+.material-process-step dl,
+.material-contact-details dl {
+  margin-top: 20px;
+}
+
+.material-process-step dl > div,
+.material-contact-details dl > div {
+  padding-block: 12px;
+  border-top: 1px solid #d6ded2;
+}
+
+.material-process-step dt,
+.material-contact-details dt {
+  color: #34523b;
+  font-size: .8125rem;
+  font-weight: 600;
+}
+
+.material-process-step dd,
+.material-contact-details dd {
+  margin-top: 4px;
+  font-size: .9375rem;
+  overflow-wrap: anywhere;
+}
+
+.material-technology .btn-link {
+  min-height: 44px;
+  margin-top: 8px;
+}
+
+.material-specimen {
+  max-width: 680px;
+  margin-top: 28px;
+  border-block: 1px solid #d6ded2;
+}
+
+.material-specimen summary {
+  padding-block: 12px;
+  color: #34523b;
+  font-weight: 600;
+}
+
+.material-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #d6ded2;
+}
+
+.material-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.material-table th,
+.material-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #d6ded2;
+  font-size: .875rem;
+  line-height: 1.55;
+  vertical-align: top;
+}
+
+.material-table thead {
+  background: #e7ede2;
+}
+
+.material-table td:last-child {
+  background: #f7f7f1;
+}
+
+.material-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.material-contact-details > p {
+  max-width: 50ch;
+}
+
+.material-contact-details a:hover {
+  color: #34523b;
+  text-decoration: underline;
+}
+
+.material-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.material-contact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.material-contact-links svg,
+.material-inquiry .btn svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.5;
+}
+
+.material-contact .material-inquiry {
+  border: 1px solid #d6ded2;
+  border-radius: 4px;
+}
+
+.material-inquiry form > p:first-of-type {
+  margin-bottom: 20px;
+}
+
+.material-inquiry label {
+  display: block;
+  margin-top: 16px;
+  color: #202c24;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.material-inquiry label span {
+  font-weight: 400;
+}
+
+.material-inquiry :is(input, select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1px solid #b9c4b7;
+  border-radius: 4px;
+  background: #fafaf7;
+}
+
+.material-inquiry :is(input, textarea)[aria-invalid="true"] {
+  border-color: #9f2c2c;
+}
+
+.material-inquiry .material-form-error {
+  margin-top: 4px;
+  color: #9f2c2c;
+  font-size: .8125rem;
+}
+
+.material-inquiry-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.material-inquiry form > button[type="submit"] {
+  margin-top: 20px;
+}
+
+.material-inquiry [role="status"] h2 {
+  margin-top: 8px;
+}
+
+.material-inquiry [role="status"] .material-label {
+  margin-top: 0;
+}
+
+@media (max-width: 760px) {
+  .material-technology-grid,
+  .material-contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 475px) {
+  .material-inquiry-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .material-process-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .material-actions .btn {
+    width: 100%;
+  }
+}

@@ -24,7 +24,7 @@ export function ProductNewsletter() {
   const benefits = ['Early Access', 'Launch Updates', 'Special Offers'];
 
   return (
-    <section className="py-16 lg:py-24 bg-[#FAFAF7] border-t border-[#E5E7EB] relative">
+    <section className="editorial-section material-newsletter py-16 lg:py-24 bg-[#FAFAF7] border-t border-[#E5E7EB] relative">
       <div className="max-w-[1320px] mx-auto w-full px-5 sm:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -15,6 +15,26 @@ export default defineConfig(() => {
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client', 'motion/react', 'lucide-react', 'three'],
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'vendor-three',
+                test: /[\\/]node_modules[\\/]three[\\/]/,
+                priority: 20,
+              },
+              {
+                name: 'vendor-motion',
+                test: /[\\/]node_modules[\\/](motion|framer-motion|gsap|lenis)[\\/]/,
+                priority: 15,
+              },
+            ],
+          },
+        },
+      },
+    },
     server: {
       port: 3000,
       host: '0.0.0.0',

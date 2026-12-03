@@ -2,6 +2,7 @@ export type InquiryInterest =
   | 'bio-leather'
   | 'bio-thermocol'
   | 'research-collaboration'
+  | 'investment'
   | 'general';
 
 export interface InquiryFormInput {
@@ -63,13 +64,15 @@ export function validateInquiry(input: InquiryFormInput): InquiryValidationResul
 export function getInterestLabel(interest: InquiryInterest): string {
   switch (interest) {
     case 'bio-leather':
-      return 'Mycelium Bio-Leather';
+      return 'Mycelium sheets and swatches';
     case 'bio-thermocol':
-      return 'Bio-Thermocol Packaging Alternative';
+      return 'Moulded protective packaging';
     case 'research-collaboration':
-      return 'Research & R&D Collaboration';
+      return 'Research collaboration';
+    case 'investment':
+      return 'Investor inquiry';
     case 'general':
-      return 'Partnership & General Inquiry';
+      return 'Business or general inquiry';
   }
 }
 

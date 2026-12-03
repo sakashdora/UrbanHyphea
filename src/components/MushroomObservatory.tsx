@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -9,13 +9,12 @@ import {
   buildGillLamellaeGeometry,
   buildHyphaeTendrilGeometries,
   buildOysterCapGeometry,
+  evaluateSpecimenScrollPose,
   getBarkSurfaceY,
 } from '../three/mushroomGeometry';
 import {
-  createBarkTextures,
   createContactShadowTexture,
-  createOysterCapTextures,
-  createStipeTextures,
+  createSpecimenTextureBundle,
 } from '../three/mushroomTextures';
 import { getCylinderFramingDistance } from '../three/cameraFraming';
 import { SITE_IMAGES } from '../data/assets';
@@ -23,10 +22,23 @@ import { SITE_IMAGES } from '../data/assets';
 /** Direction the camera looks from (elevated three-quarter view). */
 const VIEW_DIRECTION = new THREE.Vector3(2.6, 1.35, 3.4).normalize();
 
-export function MushroomObservatory() {
+interface MushroomObservatoryProps {
+  tourProgress?: RefObject<number>;
+  onUnavailable?: () => void;
+  placeholder?: ReactNode;
+}
+
+export function MushroomObservatory({ tourProgress, onUnavailable, placeholder }: MushroomObservatoryProps = {}) {
   const mountRef = useRef<HTMLDivElement>(null);
   const [webglSupported, setWebglSupported] = useState(true);
   const [ready, setReady] = useState(false);
+  const [showPlaceholder, setShowPlaceholder] = useState(Boolean(placeholder));
+
+  useEffect(() => {
+    if (!ready || !showPlaceholder) return;
+    const timer = window.setTimeout(() => setShowPlaceholder(false), 560);
+    return () => window.clearTimeout(timer);
+  }, [ready, showPlaceholder]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -43,28 +55,43 @@ export function MushroomObservatory() {
       });
     } catch {
       setWebglSupported(false);
+      onUnavailable?.();
       return;
     }
+
+    let disposed = false;
+    let frameId = 0;
+    let resumeTimer = 0;
+    let controls: OrbitControls | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    let visibilityObserver: IntersectionObserver | null = null;
+    const disposables: { dispose: () => void }[] = [];
 
     const width = Math.max(container.clientWidth, 280);
     const height = Math.max(container.clientHeight, 320);
 
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, tourProgress ? 1.5 : 2));
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.touchAction = 'pan-y';
-    renderer.domElement.setAttribute('aria-label', '3D model of an oyster mushroom cluster growing on bark. Drag to rotate.');
+    renderer.domElement.setAttribute('aria-label', tourProgress
+      ? '3D model of an oyster mushroom cluster growing on bark'
+      : '3D model of an oyster mushroom cluster growing on bark. Drag to rotate.');
     renderer.domElement.setAttribute('role', 'img');
 
     container.appendChild(renderer.domElement);
+
+    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    // Compute heavy procedural noise textures off the main thread while building scene geometry.
+    const textureBundlePromise = createSpecimenTextureBundle(maxAnisotropy, 384, 384);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 60);
@@ -77,6 +104,7 @@ export function MushroomObservatory() {
     scene.environmentIntensity = 0.28;
     roomEnv.dispose();
     pmremGenerator.dispose();
+    disposables.push(envTarget);
 
     // Natural daylight for the light page canvas
     scene.add(new THREE.HemisphereLight(0xffffff, 0xcdd6cc, 0.95));
@@ -87,10 +115,14 @@ export function MushroomObservatory() {
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 0.5;
     keyLight.shadow.camera.far = 14;
+    keyLight.shadow.camera.left = -2.2;
+    keyLight.shadow.camera.right = 2.2;
+    keyLight.shadow.camera.top = 2.2;
+    keyLight.shadow.camera.bottom = -2.2;
     keyLight.shadow.bias = -0.0004;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xa7c957, 1.2);
+    const rimLight = new THREE.DirectionalLight(tourProgress ? 0xeaf0dc : 0xa7c957, 1.2);
     rimLight.position.set(-2.8, 2.2, -2.6);
     scene.add(rimLight);
 
@@ -98,24 +130,8 @@ export function MushroomObservatory() {
     gillLight.position.set(0.4, 0.45, 1.5);
     scene.add(gillLight);
 
-    // Procedural textures
-    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const capTex = createOysterCapTextures(maxAnisotropy, 384);
-    const stipeTex = createStipeTextures(maxAnisotropy);
-    const barkTex = createBarkTextures(maxAnisotropy, 384);
     const shadowTex = createContactShadowTexture();
-
-    const disposables: { dispose: () => void }[] = [
-      capTex.albedo,
-      capTex.bump,
-      capTex.roughness,
-      stipeTex.albedo,
-      stipeTex.bump,
-      barkTex.albedo,
-      barkTex.bump,
-      shadowTex,
-      envTarget,
-    ];
+    disposables.push(shadowTex);
 
     // `stage` stays still (holds the ground shadow); `model` floats, sways and follows the pointer.
     const stage = new THREE.Group();
@@ -137,11 +153,9 @@ export function MushroomObservatory() {
     stage.add(shadowMesh);
     disposables.push(shadowGeo, shadowMat);
 
-    // 2. Bark substrate
+    // 2. Bark substrate (textures bound once worker resolves)
     const barkGeo = buildBarkSubstrateGeometry();
     const barkMat = new THREE.MeshStandardMaterial({
-      map: barkTex.albedo,
-      bumpMap: barkTex.bump,
       bumpScale: 0.04,
       roughness: 0.92,
       metalness: 0.0,
@@ -170,10 +184,8 @@ export function MushroomObservatory() {
       disposables.push(geo);
     }
 
-    // 4. Stipe & gill materials
+    // 4. Stipe, gill & shared cap materials
     const stipeMat = new THREE.MeshStandardMaterial({
-      map: stipeTex.albedo,
-      bumpMap: stipeTex.bump,
       bumpScale: 0.028,
       roughness: 0.82,
       metalness: 0.0,
@@ -190,7 +202,20 @@ export function MushroomObservatory() {
       vertexColors: true,
       side: THREE.DoubleSide,
     });
-    disposables.push(stipeMat, gillMat);
+
+    const capMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      bumpScale: 0.038,
+      roughness: 0.74,
+      metalness: 0.0,
+      sheen: 0.45,
+      sheenRoughness: 0.65,
+      sheenColor: new THREE.Color(0xf5f1e8),
+      clearcoat: 0.12,
+      clearcoatRoughness: 0.58,
+      vertexColors: true,
+    });
+    disposables.push(stipeMat, gillMat, capMat);
 
     // 5. Oyster fruiting bodies
     const clusterGroup = new THREE.Group();
@@ -198,6 +223,7 @@ export function MushroomObservatory() {
     model.add(clusterGroup);
 
     const capGroups: THREE.Group[] = [];
+    const tintColor = new THREE.Color();
 
     for (const spec of OYSTER_CLUSTER_SPECS) {
       const mushroomGroup = new THREE.Group();
@@ -213,25 +239,26 @@ export function MushroomObservatory() {
       const topAnchor = spec.stemControlPoints[spec.stemControlPoints.length - 1];
       capGroup.position.set(topAnchor[0], topAnchor[1] - 0.02, topAnchor[2]);
       capGroup.rotation.set(spec.capPitch, spec.capYaw, spec.capRoll, 'YXZ');
+      capGroup.userData.baseY = capGroup.position.y;
       capGroup.userData.baseRotX = spec.capPitch;
       capGroup.userData.baseRotZ = spec.capRoll;
 
       const capGeo = buildOysterCapGeometry(spec);
-      const capMat = new THREE.MeshPhysicalMaterial({
-        color: spec.tintHex,
-        map: capTex.albedo,
-        bumpMap: capTex.bump,
-        bumpScale: 0.038,
-        roughnessMap: capTex.roughness,
-        roughness: 0.74,
-        metalness: 0.0,
-        sheen: 0.45,
-        sheenRoughness: 0.65,
-        sheenColor: new THREE.Color(0xf5f1e8),
-        clearcoat: 0.12,
-        clearcoatRoughness: 0.58,
-        vertexColors: true,
-      });
+      // Bake each cap's tint directly into vertex colors so all 7 caps share one MeshPhysicalMaterial.
+      tintColor.setHex(spec.tintHex);
+      const colorAttr = capGeo.getAttribute('color');
+      if (colorAttr) {
+        for (let i = 0; i < colorAttr.count; i++) {
+          colorAttr.setXYZ(
+            i,
+            colorAttr.getX(i) * tintColor.r,
+            colorAttr.getY(i) * tintColor.g,
+            colorAttr.getZ(i) * tintColor.b,
+          );
+        }
+        colorAttr.needsUpdate = true;
+      }
+
       const capMesh = new THREE.Mesh(capGeo, capMat);
       capMesh.castShadow = true;
       capMesh.receiveShadow = true;
@@ -245,11 +272,10 @@ export function MushroomObservatory() {
       mushroomGroup.add(capGroup);
       clusterGroup.add(mushroomGroup);
       capGroups.push(capGroup);
-      disposables.push(capGeo, capMat, gillGeo);
+      disposables.push(capGeo, gillGeo);
     }
 
     // ---- Camera framing: fit the whole specimen for every rotation angle ----
-    // The model spins on Y, so frame a symmetric box using its widest horizontal reach.
     const rawBounds = new THREE.Box3().setFromObject(model);
     const reach = Math.max(
       Math.abs(rawBounds.min.x),
@@ -286,39 +312,39 @@ export function MushroomObservatory() {
     let fitDistance = frameCamera();
 
     // ---- Controls: drag to orbit; no zoom/pan so page scroll is never hijacked ----
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.07;
-    controls.enablePan = false;
-    controls.enableZoom = false;
-    controls.rotateSpeed = 0.7;
-    controls.minPolarAngle = Math.PI * 0.22;
-    controls.maxPolarAngle = Math.PI * 0.5;
-    controls.target.copy(target);
-    controls.autoRotate = !motionPref.matches;
-    controls.autoRotateSpeed = 0.9;
-    controls.update();
+    const orbit = new OrbitControls(camera, renderer.domElement);
+    controls = orbit;
+    orbit.enableDamping = true;
+    orbit.dampingFactor = 0.07;
+    orbit.enablePan = false;
+    orbit.enableZoom = false;
+    orbit.rotateSpeed = 0.7;
+    orbit.minPolarAngle = Math.PI * 0.22;
+    orbit.maxPolarAngle = Math.PI * 0.5;
+    orbit.target.copy(target);
+    orbit.enabled = !tourProgress;
+    orbit.autoRotate = orbit.enabled && !motionPref.matches;
+    orbit.autoRotateSpeed = 0.9;
+    orbit.update();
 
     const syncControlDistance = () => {
-      controls.minDistance = fitDistance;
-      controls.maxDistance = fitDistance;
+      orbit.minDistance = fitDistance;
+      orbit.maxDistance = fitDistance;
     };
     syncControlDistance();
 
-    // Pause auto-rotate while the user drags, resume gently afterwards.
-    let resumeTimer = 0;
     const onStart = () => {
       window.clearTimeout(resumeTimer);
-      controls.autoRotate = false;
+      orbit.autoRotate = false;
     };
     const onEnd = () => {
       window.clearTimeout(resumeTimer);
       resumeTimer = window.setTimeout(() => {
-        controls.autoRotate = !motionPref.matches;
+        orbit.autoRotate = orbit.enabled && !motionPref.matches;
       }, 2200);
     };
-    controls.addEventListener('start', onStart);
-    controls.addEventListener('end', onEnd);
+    orbit.addEventListener('start', onStart);
+    orbit.addEventListener('end', onEnd);
 
     // ---- Pointer parallax (desktop) & scroll-linked motion ----
     const pointer = { x: 0, y: 0 };
@@ -328,7 +354,7 @@ export function MushroomObservatory() {
       pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
       pointer.y = (event.clientY / window.innerHeight) * 2 - 1;
     };
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    if (!tourProgress) window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
     let scrollProgress = 0;
     let scrollEased = 0;
@@ -337,49 +363,102 @@ export function MushroomObservatory() {
       const total = rect.height + window.innerHeight;
       scrollProgress = THREE.MathUtils.clamp((window.innerHeight - rect.bottom + rect.height) / total, 0, 1);
     };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    if (!tourProgress) {
+      handleScroll();
+      window.addEventListener('scroll', handleScroll, { passive: true });
+    }
 
-    // ---- Render loop (pauses off-screen / in background tabs) ----
-    const clock = new THREE.Clock();
-    let frameId = 0;
-    let disposed = false;
+    const tourTarget = new THREE.Vector3();
+    const verticalAxis = new THREE.Vector3(0, 1, 0);
+    const tourDirection = new THREE.Vector3();
+    const myceliumColour = hyphaeMat.color.clone();
+    const highlightedMycelium = new THREE.Color(0xfff9e9);
+    let dampedTourProgress = motionPref.matches ? 0 : (tourProgress?.current ?? 0);
+    let lastTourProgress = Number.NaN;
+    let forceTourRender = true;
+
+    function applyTourPose(progress: number) {
+      const pose = evaluateSpecimenScrollPose(progress);
+      tourTarget.fromArray(pose.target);
+      const intro = Math.min(progress, 0);
+      tourDirection.fromArray(pose.position).sub(tourTarget).normalize().applyAxisAngle(verticalAxis, -intro * 0.24);
+      tourTarget.lerp(target, 0.55);
+
+      const capLift = pose.explodeAmount * 0.25;
+      const distance = getCylinderFramingDistance(
+        reach, fitBounds.min.y, fitBounds.max.y + capLift,
+        tourTarget, tourDirection, camera.fov, camera.aspect,
+      );
+      camera.position.copy(tourTarget).addScaledVector(tourDirection, distance);
+      camera.lookAt(tourTarget);
+      model.rotation.y = pose.specimenYaw + intro * 1.25;
+      capGroups.forEach((cap) => {
+        cap.position.y = cap.userData.baseY + capLift;
+      });
+      keyLight.intensity = pose.keyLightIntensity;
+      rimLight.intensity = pose.rimLightIntensity;
+      gillLight.intensity = pose.gillBounceIntensity;
+      hyphaeMat.color.lerpColors(myceliumColour, highlightedMycelium, pose.hyphaeGlow);
+    }
+
+    const initialTime = performance.now();
+    let lastFrameTime = initialTime;
     let isVisible = true;
     let firstFrame = true;
+    let texturesReady = false;
 
-    const renderScene = () => {
+    const renderScene = (now: number) => {
       frameId = 0;
-      if (disposed || !isVisible || document.hidden) return;
+      if (disposed || !texturesReady || !isVisible || document.hidden) return;
+
+      const dt = Math.min(Math.max((now - lastFrameTime) / 1000, 0.001), 0.05);
+      lastFrameTime = now;
 
       const reduce = motionPref.matches;
-      const t = clock.getElapsedTime();
-      const k = 0.06;
+      const t = (now - initialTime) / 1000;
+      const damp = 1 - Math.exp(-8 * dt);
 
-      pointerEased.x += (pointer.x - pointerEased.x) * k;
-      pointerEased.y += (pointer.y - pointerEased.y) * k;
-      scrollEased += (scrollProgress - scrollEased) * 0.1;
+      pointerEased.x += (pointer.x - pointerEased.x) * damp;
+      pointerEased.y += (pointer.y - pointerEased.y) * damp;
+      scrollEased += (scrollProgress - scrollEased) * (1 - Math.exp(-10 * dt));
 
-      if (!reduce) {
-        // Gentle breathing float + sway
+      if (tourProgress) {
+        const targetProgress = reduce ? 0 : tourProgress.current;
+        if (reduce) {
+          dampedTourProgress = 0;
+        } else {
+          const diff = targetProgress - dampedTourProgress;
+          if (Math.abs(diff) < 0.00015) {
+            dampedTourProgress = targetProgress;
+          } else {
+            dampedTourProgress += diff * (1 - Math.exp(-18 * dt));
+          }
+        }
+
+        if (dampedTourProgress === lastTourProgress && !forceTourRender) {
+          frameId = requestAnimationFrame(renderScene);
+          return;
+        }
+        forceTourRender = false;
+        lastTourProgress = dampedTourProgress;
+        applyTourPose(dampedTourProgress);
+      } else if (!reduce) {
         model.position.y = Math.sin(t * 1.1) * 0.035;
         model.rotation.z = Math.sin(t * 0.7) * 0.015 + pointerEased.x * -0.04;
         model.rotation.x = Math.cos(t * 0.6) * 0.012 + pointerEased.y * 0.05;
-        // Scroll adds a little extra spin as the hero leaves the viewport
         model.rotation.y = scrollEased * Math.PI * 0.6 + pointerEased.x * 0.18;
 
-        // Caps flutter very slightly, out of phase with each other
         capGroups.forEach((cap, i) => {
           cap.rotation.x = cap.userData.baseRotX + Math.sin(t * 1.3 + i * 1.7) * 0.02;
           cap.rotation.z = cap.userData.baseRotZ + Math.cos(t * 1.1 + i * 2.3) * 0.018;
         });
 
-        // Shadow tightens when the model rises
         const s = 1 - model.position.y * 1.2;
         shadowMesh.scale.set(s, 1, s);
         shadowMat.opacity = 0.45 - model.position.y * 1.5;
       }
 
-      controls.update();
+      if (!tourProgress) orbit.update();
       renderer.render(scene, camera);
 
       if (firstFrame) {
@@ -390,7 +469,8 @@ export function MushroomObservatory() {
     };
 
     const startRendering = () => {
-      if (!frameId && !disposed && isVisible && !document.hidden) {
+      if (!frameId && texturesReady && !disposed && isVisible && !document.hidden) {
+        lastFrameTime = performance.now();
         frameId = requestAnimationFrame(renderScene);
       }
     };
@@ -402,9 +482,7 @@ export function MushroomObservatory() {
       }
     };
 
-    startRendering();
-
-    const visibilityObserver = new IntersectionObserver(
+    visibilityObserver = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry?.isIntersecting ?? false;
         if (isVisible) startRendering();
@@ -427,16 +505,67 @@ export function MushroomObservatory() {
       if (w <= 0 || h <= 0) return;
       camera.aspect = w / h;
       renderer.setSize(w, h);
-      // Keep the current orbit angle, just refit the distance
-      const dir = camera.position.clone().sub(controls.target).normalize();
+      if (tourProgress) {
+        camera.fov = camera.aspect < 0.9 ? 36 : 30;
+        camera.updateProjectionMatrix();
+        lastTourProgress = Number.NaN;
+        forceTourRender = true;
+        return;
+      }
+      const dir = camera.position.clone().sub(orbit.target).normalize();
       fitDistance = frameCamera();
-      camera.position.copy(controls.target).addScaledVector(dir, fitDistance);
+      camera.position.copy(orbit.target).addScaledVector(dir, fitDistance);
       syncControlDistance();
-      controls.update();
+      orbit.update();
     };
 
-    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
+
+    // Bind worker-computed textures, pre-compile shaders, and kick off rendering.
+    void textureBundlePromise.then((bundle) => {
+      if (disposed) {
+        bundle.cap.albedo.dispose();
+        bundle.cap.bump.dispose();
+        bundle.cap.roughness.dispose();
+        bundle.stipe.albedo.dispose();
+        bundle.stipe.bump.dispose();
+        bundle.bark.albedo.dispose();
+        bundle.bark.bump.dispose();
+        return;
+      }
+
+      capMat.map = bundle.cap.albedo;
+      capMat.bumpMap = bundle.cap.bump;
+      capMat.roughnessMap = bundle.cap.roughness;
+      capMat.needsUpdate = true;
+
+      stipeMat.map = bundle.stipe.albedo;
+      stipeMat.bumpMap = bundle.stipe.bump;
+      stipeMat.needsUpdate = true;
+
+      barkMat.map = bundle.bark.albedo;
+      barkMat.bumpMap = bundle.bark.bump;
+      barkMat.needsUpdate = true;
+
+      disposables.push(
+        bundle.cap.albedo,
+        bundle.cap.bump,
+        bundle.cap.roughness,
+        bundle.stipe.albedo,
+        bundle.stipe.bump,
+        bundle.bark.albedo,
+        bundle.bark.bump,
+      );
+
+      if (tourProgress) {
+        dampedTourProgress = motionPref.matches ? 0 : tourProgress.current;
+        applyTourPose(dampedTourProgress);
+      }
+      renderer.compile(scene, camera);
+      texturesReady = true;
+      startRendering();
+    });
 
     return () => {
       disposed = true;
@@ -445,39 +574,32 @@ export function MushroomObservatory() {
       document.removeEventListener('visibilitychange', handleTabVisibility);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('scroll', handleScroll);
-      visibilityObserver.disconnect();
-      resizeObserver.disconnect();
-      controls.removeEventListener('start', onStart);
-      controls.removeEventListener('end', onEnd);
-      controls.dispose();
+      visibilityObserver?.disconnect();
+      resizeObserver?.disconnect();
+      if (controls) {
+        controls.removeEventListener('start', onStart);
+        controls.removeEventListener('end', onEnd);
+        controls.dispose();
+      }
       for (const d of disposables) d.dispose();
       renderer.dispose();
       if (renderer.domElement.parentElement === container) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [onUnavailable, tourProgress]);
 
   return (
-    <div className="relative w-full aspect-square max-h-[620px] sm:aspect-[5/4] lg:aspect-square select-none">
-      {/* Soft organic glow sitting behind the specimen (no box, no border) */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgba(167,201,87,0.22),rgba(167,201,87,0.08)_55%,transparent)] pointer-events-none"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute left-1/2 bottom-[9%] -translate-x-1/2 w-[62%] h-[8%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(26,40,20,0.14),transparent)] blur-md pointer-events-none"
-      />
-
-      {/* WebGL mount: radial mask dissolves any edge so the model never sits in a visible frame */}
+    <div className="specimen-viewer relative w-full aspect-square max-h-[620px] sm:aspect-[5/4] lg:aspect-square select-none">
+      {showPlaceholder && webglSupported && placeholder && (
+        <div className={`absolute inset-0 transition-opacity duration-500 ease-out pointer-events-none ${ready ? 'opacity-0' : 'opacity-100'}`}>
+          {placeholder}
+        </div>
+      )}
       <div
         ref={mountRef}
-        className={`absolute inset-0 cursor-grab active:cursor-grabbing transition-opacity duration-1000 ease-out ${
-          ready ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={{
-          WebkitMaskImage: 'radial-gradient(ellipse 72% 72% at 50% 50%, #000 62%, transparent 100%)',
+        className={`absolute inset-0 transition-opacity ease-out ${tourProgress ? 'pointer-events-none duration-500' : 'cursor-grab active:cursor-grabbing duration-1000'} ${ready ? 'opacity-100' : 'opacity-0'}`}
+        style={tourProgress ? undefined : {
           maskImage: 'radial-gradient(ellipse 72% 72% at 50% 50%, #000 62%, transparent 100%)',
         }}
       />

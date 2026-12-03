@@ -13,7 +13,7 @@ export type Product = typeof collection[number];
 
 export const milestones = [
   { title: 'Our first cultivated sheet', label: 'Bhubaneswar · July 2026', photo: images.achievementFirstSheet, description: 'Adhiraj and Vivek unveil a continuous mycelium sheet grown from regional agricultural waste.' },
-  { title: 'National Innovation award', label: 'Bio-Innovation summit · 2026', photo: images.achievementSrustiSparkAward, description: 'The team receives the national bio-innovation award for its groundbreaking work on mycelium materials.' },
+  { title: 'Recognition at the innovation summit', label: 'Bio-Innovation summit · 2026', photo: images.achievementSrustiSparkAward, description: 'The team is recognised at the innovation summit for its work on mycelium materials.' },
   { title: 'On stage at INAE', label: 'Technology conclave · 2026', photo: images.achievementInaeConclave, description: 'Our founders present the material at the Indian National Academy of Engineering Technology Conclave.' },
   { title: 'A hands-on demonstration', label: 'Material showcase', photo: images.achievementPitchPresentation, description: 'An evaluation panel gets a closer look at the texture and flexibility of a cultivated sheet.' },
   { title: 'At the exhibition booth', label: 'Industry & academia', photo: images.achievementBoothDelegation, description: 'Our team brings the prototypes to the exhibition floor to meet industry and academic mentors.' },

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { FAQ_ITEMS } from '../data/biomaterials';
-import { SectionEyebrow } from './BrandMark';
 
 export function FAQSection() {
   const prefersReduced = useReducedMotion();
@@ -15,23 +14,22 @@ export function FAQSection() {
   return (
     <section
       id="faq"
-      className="py-20 lg:py-28 bg-[#FAFAF7] border-t border-[#E5E7EB] relative"
+      className="editorial-section py-20 lg:py-28 bg-[#FAFAF7] border-t border-[#E5E7EB] relative"
     >
-      <div className="max-w-[1320px] mx-auto w-full px-5 sm:px-8 relative z-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+      <div className="faq-layout max-w-[1320px] mx-auto w-full px-5 sm:px-8 relative z-10">
+        <div className="faq-heading flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
-            <SectionEyebrow label="Frequently Asked Questions" />
             <h2 className="font-display text-3xl sm:text-4xl lg:text-[46px] leading-[1.08] tracking-[-0.015em] text-[#1A1A1A]">
-              Everything you need to know about <span className="italic text-[#0B5E1E]">myco-materials.</span>
+              Questions before you get in touch
             </h2>
           </div>
           <p className="text-[15px] leading-[1.65] text-[#6B7280] max-w-[42ch] font-normal">
-            Clear answers on mechanical durability, our proprietary PSAWL cultivation media, and ordering commercial pilot samples.
+            What we make, what to include in a project brief, and how to start an evaluation.
           </p>
         </div>
 
         {/* FAQ Accordion List */}
-        <div className="max-w-4xl mx-auto space-y-3.5">
+        <div className="faq-list max-w-4xl mx-auto space-y-3.5">
           {FAQ_ITEMS.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
@@ -53,7 +51,7 @@ export function FAQSection() {
                     {item.question}
                   </span>
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 border transition-transform duration-200 ${
+                    className={`w-8 h-8 rounded flex items-center justify-center shrink-0 border transition-transform duration-200 ${
                       isOpen
                         ? 'bg-[#0B5E1E] text-white border-[#0B5E1E] rotate-180'
                         : 'bg-[#F8FAF7] text-[#6B7280] border-[#E5E7EB]'
@@ -73,11 +71,6 @@ export function FAQSection() {
                     >
                       <div className="px-6 sm:px-7 pb-6 pt-1 text-sm sm:text-[15px] leading-[1.7] text-[#6B7280] border-t border-[#E5E7EB] font-normal">
                         <p>{item.answer}</p>
-                        <div className="mt-3 flex items-center gap-2">
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#0B5E1E] bg-[#F8FAF7] px-2.5 py-0.5 rounded-full border border-[#E5E7EB] font-medium">
-                            Category: {item.category}
-                          </span>
-                        </div>
                       </div>
                     </motion.div>
                   )}

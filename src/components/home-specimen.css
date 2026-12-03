@@ -1,0 +1,227 @@
+.home-mushroom-experience {
+  --mushroom-surface: #f2f1e8;
+  --mushroom-height: min(56svh, 520px);
+  --mushroom-step: clamp(180px, 30svh, 280px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--mushroom-surface);
+}
+
+.home-mushroom-content,
+.home-mushroom-layer {
+  grid-area: 1 / 1;
+}
+
+.home-mushroom-slot,
+.home-mushroom-layer {
+  height: var(--mushroom-height);
+  min-width: 0;
+}
+
+.home-mushroom-layer {
+  position: sticky;
+  top: var(--nav-height);
+  z-index: 2;
+  align-self: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(32px, 5vw, 72px);
+  pointer-events: none;
+}
+
+.home-specimen-stage {
+  grid-column: 2;
+  height: var(--mushroom-height);
+  min-width: 0;
+  will-change: transform;
+}
+
+.home-specimen-stage-inner {
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+}
+
+.home-specimen-stage .specimen-viewer {
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+}
+
+.home-specimen-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  mask-image: radial-gradient(ellipse 54% 56% at center, #000 46%, transparent 99%);
+}
+
+.home-specimen {
+  padding-block: 8px clamp(56px, 7vw, 96px);
+  color: #202c24;
+}
+
+.home-specimen-header,
+.home-specimen-steps {
+  width: min(42%, 520px);
+}
+
+.home-specimen-header {
+  display: block;
+  margin-bottom: 0;
+}
+
+.home-specimen-header p {
+  margin-top: 12px;
+  max-width: 36ch;
+}
+
+.home-specimen-header .btn-link {
+  min-height: 44px;
+  margin-top: 4px;
+}
+
+.home-specimen-steps {
+  padding-block: max(0px, (var(--mushroom-height) - var(--mushroom-step)) / 2);
+}
+
+.home-specimen-steps li {
+  position: relative;
+  display: grid;
+  min-height: var(--mushroom-step);
+  align-items: center;
+  border-bottom: 1px solid #cdd5c7;
+  padding-block: 16px;
+  padding-inline-start: 16px;
+  transition: border-color 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-specimen-steps li::before {
+  position: absolute;
+  left: 0;
+  top: 24%;
+  bottom: 24%;
+  width: 2px;
+  border-radius: 999px;
+  background: #0b5e1e;
+  opacity: 0;
+  transform: scaleY(0.35);
+  transform-origin: center;
+  transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  content: "";
+}
+
+.home-specimen-steps li > div {
+  opacity: 0.48;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.home-specimen-steps li[data-active="true"] {
+  border-bottom-color: #9ab094;
+}
+
+.home-specimen-steps li[data-active="true"]::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.home-specimen-steps li[data-active="true"] > div {
+  opacity: 1;
+  transform: translate3d(6px, 0, 0);
+}
+
+.home-specimen-steps h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 3.3vw, 3rem);
+  font-weight: 600;
+  line-height: 1.05;
+  transition: color 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-specimen-steps li[data-active="true"] h3 {
+  color: #0b5e1e;
+}
+
+.home-specimen-steps p {
+  max-width: 42ch;
+  margin-top: 8px;
+  color: #4d5b4f;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.home-mushroom-experience[data-static="true"] .home-specimen-steps {
+  width: 100%;
+  padding-block: 0;
+}
+
+.home-mushroom-experience[data-static="true"] .home-specimen-steps li {
+  min-height: 0;
+  padding-inline-start: 0;
+}
+
+.home-mushroom-experience[data-static="true"] .home-specimen-steps li > div {
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .home-mushroom-experience {
+    --mushroom-height: clamp(210px, 36svh, 320px);
+    --mushroom-step: clamp(148px, 24svh, 220px);
+  }
+
+  .home-mushroom-experience .material-hero-grid,
+  .home-mushroom-layer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-specimen-stage {
+    position: relative;
+    isolation: isolate;
+    grid-column: 1;
+  }
+
+  /* Extend the page surface behind the pinned model so passing text stays below it. */
+  .home-specimen-stage::before {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    bottom: -12px;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    background: linear-gradient(to bottom, var(--mushroom-surface) 90%, rgb(242 241 232 / 0%));
+    content: "";
+  }
+
+  .home-specimen-header,
+  .home-specimen-steps {
+    width: 100%;
+  }
+
+  .home-specimen-header {
+    margin-top: 16px;
+  }
+
+  .home-specimen-steps {
+    padding-block: 0;
+  }
+
+  .home-specimen-steps h3 {
+    font-size: clamp(1.625rem, 7.2vw, 2.35rem);
+  }
+
+  .home-specimen-steps li[data-active="true"] > div {
+    transform: translate3d(4px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-specimen-steps li,
+  .home-specimen-steps li::before,
+  .home-specimen-steps li > div,
+  .home-specimen-steps h3 {
+    transition: none;
+  }
+}

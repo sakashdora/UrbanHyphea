@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { milestones } from '../data/studio';
 import { MediaImage, SectionEyebrow } from './BrandMark';
 
@@ -12,17 +12,17 @@ export function JournalSection({ onNavigate }: JournalSectionProps) {
   const [lead, ...rest] = milestones;
 
   return (
-    <section id="journal" className="py-16 lg:py-24 bg-[#FAFAF7]">
+    <section id="journal" className="editorial-section py-16 lg:py-24 bg-[#FAFAF7]">
       <div className="max-w-[1320px] mx-auto w-full px-5 sm:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 lg:mb-16">
+        <div className="editorial-heading flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 lg:mb-16">
           <div className="max-w-2xl">
             <SectionEyebrow label="Journal" />
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[58px] leading-[1.04] tracking-[-0.02em] text-[#1A1A1A]">
-              Field notes from the <span className="italic text-[#0B5E1E]">grow room.</span>
+              Notes from material development
             </h1>
           </div>
           <p className="text-[15px] leading-[1.7] text-[#4B5563] max-w-[42ch]">
-            Stories from our lab, the exhibition floor and the people shaping mycelium materials in Odisha.
+            Follow the prototypes, demonstrations and conversations behind our work in Odisha.
           </p>
         </div>
 
@@ -76,7 +76,7 @@ export function JournalSection({ onNavigate }: JournalSectionProps) {
                 />
               </div>
               <div className="p-6 flex flex-col flex-1">
-                <span className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#0B5E1E] font-semibold mb-2">
+                <span className="text-[10.5px] font-sans text-[#0B5E1E] font-semibold mb-2">
                   {post.label}
                 </span>
                 <h3 className="font-display text-2xl leading-snug text-[#1A1A1A] mb-2">{post.title}</h3>
@@ -87,17 +87,12 @@ export function JournalSection({ onNavigate }: JournalSectionProps) {
         </div>
 
         <div className="mt-14 p-8 sm:p-10 rounded-3xl bg-white border border-[#E5E7EB] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#0B5E1E]/[0.08] text-[#0B5E1E] flex items-center justify-center shrink-0">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-display text-2xl text-[#1A1A1A] mb-1">More stories are growing.</h3>
-              <p className="text-sm text-[#4B5563]">Long-form articles on our process and research are on the way.</p>
-            </div>
+          <div>
+            <h3 className="font-display text-2xl text-[#1A1A1A] mb-1">Ask about a material or demonstration</h3>
+            <p className="text-sm text-[#4B5563]">Tell us which sample or application you want to learn more about.</p>
           </div>
           <button type="button" onClick={() => onNavigate('contact')} className="btn btn-primary shrink-0">
-            <span>Get updates</span>
+            <span>Contact the team</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

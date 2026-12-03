@@ -47,7 +47,7 @@ test('buildInquiryConfirmation formats summary cleanly with optional organizatio
     message: 'Exploring molded bio-thermocol cushioning for fragile shipments.',
   });
 
-  assert.equal(withOrg.topicLabel, 'Bio-Thermocol Packaging Alternative');
+  assert.equal(withOrg.topicLabel, 'Moulded protective packaging');
   assert.match(withOrg.summary, /Rohan Das \(EcoPack Labs\)/);
 
   const withoutOrg = buildInquiryConfirmation({
@@ -58,7 +58,7 @@ test('buildInquiryConfirmation formats summary cleanly with optional organizatio
     message: 'Academic substrate collaboration inquiry.',
   });
 
-  assert.equal(withoutOrg.topicLabel, 'Research & R&D Collaboration');
+  assert.equal(withoutOrg.topicLabel, 'Research collaboration');
   assert.match(withoutOrg.summary, /Thank you, Meera Patel\. Your inquiry/);
 });
 

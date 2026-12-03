@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Eye, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Eye, X } from 'lucide-react';
 import { PHYSICAL_PRODUCTS, type PhysicalProduct } from '../data/biomaterials';
 import { SectionEyebrow } from './BrandMark';
 
@@ -51,11 +51,6 @@ export function MaterialsSection({ onInquireMaterial }: MaterialsSectionProps) {
                   className="w-full h-full object-cover transition-transform duration-600 ease-out group-hover:scale-105"
                 />
 
-                {/* Badge */}
-                <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md border border-[#e5e7eb] text-[11px] font-mono text-[#0b5e1e] shadow-xs">
-                  <Sparkles className="w-3 h-3 text-[#0b5e1e]" />
-                  <span>{prod.badge}</span>
-                </div>
 
                 <div className="absolute top-4 right-4 text-xs font-mono text-[#6b7280] bg-white/90 backdrop-blur-md px-2.5 py-1 rounded border border-[#e5e7eb]">
                   [0{idx + 1}]

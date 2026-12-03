@@ -78,12 +78,10 @@ test('CLIENT_PARTNERSHIP defines executive commitments and 4-step co-creation pr
   assert.ok(CLIENT_PARTNERSHIP.concept.length > 0);
   assert.ok(CLIENT_PARTNERSHIP.narrative.length > 0);
 
-  // 3 Founders Commitments
-  assert.equal(CLIENT_PARTNERSHIP.foundersCommitment.length, 3, 'Must have 3 founders commitments');
-  const founderNames = CLIENT_PARTNERSHIP.foundersCommitment.map((f) => f.founderName);
-  assert.ok(founderNames.includes('Adhiraj Mohapatra'));
-  assert.ok(founderNames.includes('Vivek Kumar Singh'));
-  assert.ok(founderNames.includes('Divyanshu Dipta Khuntia'));
+  assert.deepEqual(
+    CLIENT_PARTNERSHIP.foundersCommitment.map((commitment) => commitment.founderName),
+    FOUNDERS.map((founder) => founder.name),
+  );
 
   // 4 Co-Creation Steps
   assert.equal(CLIENT_PARTNERSHIP.coCreationSteps.length, 4, 'Must have exactly 4 co-creation steps');
@@ -94,7 +92,7 @@ test('CLIENT_PARTNERSHIP defines executive commitments and 4-step co-creation pr
 });
 
 test('FOUNDERS and NAV_ITEMS maintain complete brand credentials and navigation anchors', () => {
-  assert.equal(FOUNDERS.length, 3, 'Must have 3 executive co-founders');
+  assert.deepEqual(FOUNDERS.map((founder) => founder.name), ['Adhiraj Mohapatra', 'Vivek Kumar Singh']);
   for (const founder of FOUNDERS) {
     assert.ok(founder.credentials.length >= 2, 'Founder must list verified credentials');
     assert.ok(founder.image.length > 0, 'Founder must have an executive portrait');

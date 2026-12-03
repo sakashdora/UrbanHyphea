@@ -1,0 +1,202 @@
+.site-header {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, visibility 320ms;
+  will-change: transform, opacity;
+}
+
+.site-header[data-hidden="true"] {
+  transform: translateY(-100%);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.landing-intro {
+  --intro-height: 100svh;
+  min-height: calc(max(var(--intro-height), 350px) + clamp(640px, 108svh, 1040px));
+  background: #f2f1e8;
+}
+
+.landing-intro-scene {
+  position: sticky;
+  top: 0;
+  display: grid;
+  height: var(--intro-height);
+  min-height: 350px;
+  place-items: center;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.landing-intro-visual {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transform-origin: center center;
+  will-change: opacity, transform;
+}
+
+.landing-intro-visual :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.landing-intro-visual canvas:not([data-frame]) {
+  visibility: hidden;
+}
+
+.landing-intro-copy {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: min(100% - 40px, 590px);
+  justify-items: center;
+  gap: 16px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color: #202e23;
+  text-align: center;
+  will-change: transform, opacity;
+}
+
+.landing-intro-copy::before {
+  position: absolute;
+  z-index: -1;
+  inset: -68px -112px;
+  background: radial-gradient(ellipse at center, rgb(242 241 232 / 90%) 0 28%, rgb(242 241 232 / 69%) 48%, transparent 74%);
+  content: "";
+  pointer-events: none;
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hint-breathe {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+.landing-intro-brand {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  animation: intro-rise 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.landing-intro-brand img {
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+  border: 1px solid #dae0d5;
+  background: #fff;
+  object-fit: cover;
+}
+
+.landing-intro-title {
+  width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 5.35vw, 4.875rem);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+
+.landing-intro-title span {
+  display: block;
+  animation: intro-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.landing-intro-title span:first-child {
+  animation-delay: 70ms;
+}
+
+.landing-intro-title span:last-child {
+  animation-delay: 140ms;
+}
+
+.landing-intro-copy .btn {
+  min-height: 48px;
+  padding-inline: 22px;
+  touch-action: manipulation;
+  animation: intro-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) 210ms both;
+}
+
+.landing-intro-copy .btn svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.5;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.landing-intro-copy .btn:hover svg {
+  transform: translateY(2px);
+}
+
+.landing-intro-hint {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  animation:
+    intro-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) 290ms both,
+    hint-breathe 2.6s ease-in-out 1s infinite;
+}
+
+.landing-intro[data-static="true"] {
+  min-height: 0;
+}
+
+.landing-intro[data-static="true"] .landing-intro-scene {
+  position: relative;
+  height: min(75svh, 680px);
+  padding-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .landing-intro-visual :is(img, canvas) {
+    object-position: 72% center;
+  }
+
+  .landing-intro-copy::before {
+    inset: -64px -36px;
+    background: radial-gradient(ellipse at center, rgb(242 241 232 / 88%) 0 32%, rgb(242 241 232 / 60%) 54%, transparent 78%);
+  }
+
+  .landing-intro-title {
+    font-size: clamp(1.9rem, 9.4vw, 3.1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .landing-intro-copy .btn,
+  .landing-intro-copy .btn svg {
+    transition: none;
+  }
+
+  .landing-intro-brand,
+  .landing-intro-title span,
+  .landing-intro-copy .btn,
+  .landing-intro-hint {
+    animation: none;
+  }
+}

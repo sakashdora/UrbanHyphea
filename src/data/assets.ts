@@ -4,8 +4,6 @@ const logoUrbanHyphae = new URL('../assets/images/logo_urban_hyphae.jpg', import
 // Authentic Founder Portraits
 const founderVivek = new URL('../assets/images/founder_vivek_kumar_singh.png', import.meta.url).href;
 const founderAdhiraj = new URL('../assets/images/founder_adhiraj_mohapatra.jpg', import.meta.url).href;
-const founderDivyanshu = new URL('../assets/images/founder_divyanshu_dipta_khuntia.jpg', import.meta.url).href;
-const teamInfographic = new URL('../assets/images/team_founders_infographic.jpg', import.meta.url).href;
 
 // Authentic Real Products & Material Sheets
 const productSandalWalletWatch = new URL('../assets/images/product_sandal_wallet_watch.jpg', import.meta.url).href;
@@ -49,8 +47,6 @@ export const SITE_IMAGES = {
   // Founders
   founderVivek,
   founderAdhiraj,
-  founderDivyanshu,
-  teamInfographic,
 
   // Real Products & Materials
   productSandalWalletWatch,

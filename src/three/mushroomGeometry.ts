@@ -734,20 +734,25 @@ export function buildBarkSubstrateGeometry(): THREE.BufferGeometry {
       0.07 * Math.cos(angle * 5 - 1.2) +
       0.03 * Math.sin(angle * 11);
 
-    const wx = x * perimeterWarp;
-    const wz = z * perimeterWarp;
+    // Tuck the lower skirt inward and vary its edge so the bark reads as a mound.
+    const baseInfluence = Math.max(0, 1 - y / 0.30) ** 2;
+    const taper = 1 - 0.36 * baseInfluence;
+    const wx = x * perimeterWarp * taper;
+    const wz = z * perimeterWarp * taper;
+    const underside = baseInfluence * Math.min(1, radialDist / 1.6) *
+      (0.036 + Math.sin(angle * 3 + 0.4) * 0.022 + Math.cos(angle * 7) * 0.012);
 
     let finalY = y;
     if (y > 0.32) {
       finalY = getBarkSurfaceY(wx, wz);
-    } else if (y > 0.04) {
+    } else if (y > 0.001) {
       // Rugged longitudinal bark plates along the side skirt
       const sideRidge =
         Math.sin(angle * 14 + y * 5) * 0.022 +
         (deterministicNoise(Math.round(wx * 8), Math.round(wz * 8)) - 0.5) * 0.018;
-      finalY = Math.max(0, y + sideRidge * Math.min(1, radialDist / 0.8));
+      finalY = Math.max(0, y + underside + sideRidge * Math.min(1, radialDist / 0.8));
     } else {
-      finalY = 0;
+      finalY = underside;
     }
 
     pos.setXYZ(i, wx, finalY, wz);
