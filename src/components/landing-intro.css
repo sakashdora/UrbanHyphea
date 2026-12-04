@@ -1,6 +1,5 @@
 .site-header {
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, visibility 320ms;
-  will-change: transform, opacity;
 }
 
 .site-header[data-hidden="true"] {
@@ -31,8 +30,6 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  transform-origin: center center;
-  will-change: opacity, transform;
 }
 
 .landing-intro-visual :is(img, canvas) {
@@ -59,7 +56,19 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
   color: #202e23;
   text-align: center;
-  will-change: transform, opacity;
+  opacity: var(--intro-copy-opacity, 1);
+  pointer-events: var(--intro-copy-pointer-events, auto);
+}
+
+.landing-intro-copy:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.landing-intro-heading {
+  display: grid;
+  width: 100%;
+  gap: 16px;
 }
 
 .landing-intro-copy::before {
@@ -71,35 +80,12 @@
   pointer-events: none;
 }
 
-@keyframes intro-rise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes hint-breathe {
-  0%, 100% {
-    opacity: 0.72;
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    opacity: 1;
-    transform: translate3d(0, 4px, 0);
-  }
-}
-
 .landing-intro-brand {
   display: grid;
   justify-items: center;
   gap: 8px;
   font-size: 0.875rem;
   font-weight: 600;
-  animation: intro-rise 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .landing-intro-brand img {
@@ -123,22 +109,12 @@
 
 .landing-intro-title span {
   display: block;
-  animation: intro-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.landing-intro-title span:first-child {
-  animation-delay: 70ms;
-}
-
-.landing-intro-title span:last-child {
-  animation-delay: 140ms;
 }
 
 .landing-intro-copy .btn {
   min-height: 48px;
   padding-inline: 22px;
   touch-action: manipulation;
-  animation: intro-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) 210ms both;
 }
 
 .landing-intro-copy .btn svg {
@@ -156,9 +132,6 @@
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  animation:
-    intro-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) 290ms both,
-    hint-breathe 2.6s ease-in-out 1s infinite;
 }
 
 .landing-intro[data-static="true"] {
@@ -171,7 +144,27 @@
   padding-bottom: 0;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  :root {
+    --nav-height: 64px;
+  }
+
+  .landing-intro[data-static="true"] .landing-intro-scene {
+    height: auto;
+    min-height: clamp(296px, 68svh, 520px);
+    padding-block: calc(var(--nav-height) + 16px) 24px;
+  }
+
+  .landing-intro-copy,
+  .landing-intro-heading {
+    gap: 12px;
+  }
+
+  .landing-intro-brand img {
+    width: 40px;
+    height: 40px;
+  }
+
   .landing-intro-visual :is(img, canvas) {
     object-position: 72% center;
   }
@@ -182,7 +175,8 @@
   }
 
   .landing-intro-title {
-    font-size: clamp(1.9rem, 9.4vw, 3.1rem);
+    font-size: clamp(1.875rem, 8.2vw, 3.1rem);
+    line-height: 1;
   }
 }
 
@@ -191,12 +185,5 @@
   .landing-intro-copy .btn,
   .landing-intro-copy .btn svg {
     transition: none;
-  }
-
-  .landing-intro-brand,
-  .landing-intro-title span,
-  .landing-intro-copy .btn,
-  .landing-intro-hint {
-    animation: none;
   }
 }

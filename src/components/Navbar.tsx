@@ -90,9 +90,9 @@ export function Navbar({ currentPage, onNavigate, hidden = false }: NavbarProps)
         </button>
       </div>
       <div id="mobile-nav" data-lenis-prevent hidden={!mobileOpen} className="lg:hidden">
-        <div className="absolute top-full inset-x-0 h-[100svh] bg-black/20" onClick={() => setMobileOpen(false)} aria-hidden="true" />
-        <nav aria-label="Mobile" className="absolute top-full inset-x-0 bg-[#fafaf7] border-b border-[#d6ded2] max-h-[calc(100svh-var(--nav-height))] overflow-y-auto overscroll-contain shadow-sm">
-          <div className="material-shell grid py-3">
+        <div className="absolute top-full inset-x-0 h-[calc(100dvh-var(--nav-height))] bg-black/20" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+        <nav aria-label="Mobile" className="absolute top-full inset-x-0 bg-[#fafaf7] border-b border-[#d6ded2] max-h-[calc(100dvh-var(--nav-height))] overflow-y-auto overscroll-contain shadow-sm">
+          <div className="material-shell grid pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {PAGES.map((page) => (
               <button
                 key={page.id}

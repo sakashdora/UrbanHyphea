@@ -7,43 +7,28 @@ import 'lenis/dist/lenis.css';
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
-export function useHomeScroll(enabled: boolean) {
+export function useHomeScroll(enabled: boolean, reducedMotion: boolean) {
   const driver = useRef<Lenis | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
 
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const tick = (time: number) => driver.current?.raf(time * 1000);
+    const lenis = new Lenis({
+      autoRaf: false,
+      lerp: 0.085,
+      wheelMultiplier: 0.95,
+      smoothWheel: true,
+    });
+    driver.current = lenis;
+    lenis.on('scroll', ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.lagSmoothing(0);
+    gsap.ticker.add(tick);
 
-    const stop = () => {
-      gsap.ticker.remove(tick);
-      driver.current?.destroy();
-      driver.current = null;
-    };
-
-    const update = () => {
-      stop();
-      if (preference.matches) return;
-
-      const lenis = new Lenis({
-        autoRaf: false,
-        lerp: 0.085,
-        wheelMultiplier: 0.95,
-        touchMultiplier: 1.08,
-        smoothWheel: true,
-      });
-      driver.current = lenis;
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.lagSmoothing(0);
-      gsap.ticker.add(tick);
-    };
-
-    update();
-    preference.addEventListener('change', update);
     return () => {
-      preference.removeEventListener('change', update);
-      stop();
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+      driver.current = null;
     };
   }, [enabled]);
 
@@ -76,9 +61,9 @@ export function useHomeScroll(enabled: boolean) {
         driver.current.scrollTo(0, { immediate: true });
       }
     } else {
-      window.scrollTo({ top: 0, left: 0, behavior: smooth ? 'smooth' : 'instant' });
+      window.scrollTo({ top: 0, left: 0, behavior: smooth && !reducedMotion ? 'smooth' : 'instant' });
     }
-  }, []);
+  }, [reducedMotion]);
 
   return { reveal, toTop };
 }

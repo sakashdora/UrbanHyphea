@@ -1,10 +1,9 @@
 .home-mushroom-experience {
-  --mushroom-surface: #f2f1e8;
   --mushroom-height: min(56svh, 520px);
   --mushroom-step: clamp(180px, 30svh, 280px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  background: var(--mushroom-surface);
+  background: #f2f1e8;
 }
 
 .home-mushroom-content,
@@ -39,7 +38,6 @@
 .home-specimen-stage-inner {
   width: 100%;
   height: 100%;
-  will-change: transform, opacity;
 }
 
 .home-specimen-stage .specimen-viewer {
@@ -165,55 +163,42 @@
   opacity: 1;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .home-mushroom-experience {
-    --mushroom-height: clamp(210px, 36svh, 320px);
-    --mushroom-step: clamp(148px, 24svh, 220px);
+    --mushroom-height: clamp(144px, 30svh, 244px);
   }
 
-  .home-mushroom-experience .material-hero-grid,
-  .home-mushroom-layer {
+  .home-mushroom-experience .material-hero-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 
-  .home-specimen-stage {
-    position: relative;
-    isolation: isolate;
-    grid-column: 1;
+  .home-mushroom-experience .material-hero-home {
+    padding-block: 32px 16px;
   }
 
-  /* Extend the page surface behind the pinned model so passing text stays below it. */
-  .home-specimen-stage::before {
-    position: absolute;
-    z-index: -1;
-    inset-block: 0;
-    bottom: -12px;
-    left: 50%;
-    width: 100vw;
-    transform: translateX(-50%);
-    background: linear-gradient(to bottom, var(--mushroom-surface) 90%, rgb(242 241 232 / 0%));
-    content: "";
-  }
-
-  .home-specimen-header,
-  .home-specimen-steps {
-    width: 100%;
+  .home-mushroom-experience .material-hero-home h1 {
+    font-size: clamp(2.125rem, 8.8vw, 3.75rem);
   }
 
   .home-specimen-header {
-    margin-top: 16px;
+    width: 100%;
   }
 
-  .home-specimen-steps {
-    padding-block: 0;
+  .home-specimen {
+    padding-bottom: 36px;
   }
 
   .home-specimen-steps h3 {
     font-size: clamp(1.625rem, 7.2vw, 2.35rem);
   }
 
-  .home-specimen-steps li[data-active="true"] > div {
-    transform: translate3d(4px, 0, 0);
+  .material-home :is(.material-formats, .material-projects) {
+    padding-block: 36px;
+  }
+
+  .material-home :is(.material-format-grid, .material-brief-grid) {
+    gap: 16px;
   }
 }
 

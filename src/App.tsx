@@ -10,6 +10,7 @@ import { EDITORIAL_EASE, Reveal, StaggerGroup, StaggerItem } from './components/
 import { SITE_IMAGES } from './data/assets';
 import type { InquiryInterest } from './utils/inquiry';
 import { useHomeScroll } from './utils/useHomeScroll';
+import { COMPACT_HOME_QUERY, REDUCED_MOTION_QUERY, useMediaQuery } from './utils/useMediaQuery';
 
 const ProblemSection = lazy(() => import('./components/ProblemSection').then((m) => ({ default: m.ProblemSection })));
 const FoundersSection = lazy(() => import('./components/FoundersSection').then((m) => ({ default: m.FoundersSection })));
@@ -30,8 +31,8 @@ function PageTransition({ children, home = false }: { children: ReactNode; home?
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className={home ? undefined : 'pt-[var(--nav-height)]'}
-      initial={reduce ? false : { opacity: 0, y: home ? 0 : 10 }}
+      className={home ? 'material-home' : 'pt-[var(--nav-height)]'}
+      initial={home || reduce ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: reduce ? 1 : 0, y: reduce || home ? 0 : -6 }}
       transition={reduce ? { duration: 0 } : { duration: 0.24, ease: EDITORIAL_EASE }}
@@ -69,7 +70,9 @@ export default function App() {
   const [selectedInterest, setSelectedInterest] = useState<InquiryInterest>('general');
   const [homeNavVisible, setHomeNavVisible] = useState(false);
   const onHome = currentPage === 'home';
-  const { reveal, toTop } = useHomeScroll(true);
+  const compactHome = useMediaQuery(COMPACT_HOME_QUERY);
+  const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
+  const { reveal, toTop } = useHomeScroll(!compactHome && !reducedMotion, reducedMotion);
   const pendingScrollTop = useRef(false);
 
   const goTo = useCallback((pageId: string) => {
@@ -131,13 +134,16 @@ export default function App() {
           {currentPage === 'home' && (
             <PageTransition key="home" home>
               <LandingIntro
+                compact={compactHome}
+                reducedMotion={reducedMotion}
                 onEnter={() => reveal('home-title', 'hero')}
                 onNavVisibilityChange={setHomeNavVisible}
               />
               <HomeSpecimen
+                staticPresentation={compactHome || reducedMotion}
                 onExploreProducts={() => handleNavigate('products')}
                 onDiscussProject={() => handleNavigate('contact')}
-                onSkipTour={() => reveal('home-materials-title')}
+                onSkipTour={() => reveal('home-materials-title', 'home-products')}
               />
               <section id="home-products" className="material-formats" aria-labelledby="home-materials-title">
                 <div className="material-shell">

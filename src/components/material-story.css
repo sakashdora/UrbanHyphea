@@ -16,10 +16,6 @@
   color: #202c24;
 }
 
-.material-hero-home .material-hero-copy > * {
-  will-change: transform, opacity;
-}
-
 .material-hero-products {
   background: #eaf0e6;
 }

@@ -3,7 +3,6 @@ import { ArrowDown } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SITE_IMAGES } from '../data/assets';
-import { prewarmSpecimenTextures } from '../three/mushroomTextures';
 import { Hero, type HeroProps } from './Hero';
 import './home-specimen.css';
 
@@ -41,40 +40,35 @@ const chapters = [
 ] as const;
 
 function SpecimenPhoto() {
-  return <img className="home-specimen-photo" src={SITE_IMAGES.heroMushrooms} alt="Oyster mushroom cluster on bark" decoding="async" />;
+  return <img className="home-specimen-photo" src={SITE_IMAGES.heroMushrooms} alt="Oyster mushroom cluster on bark" loading="lazy" decoding="async" />;
 }
 
 interface HomeSpecimenProps extends Omit<HeroProps, 'visual'> {
   onSkipTour: () => void;
+  staticPresentation: boolean;
 }
 
-export function HomeSpecimen({ onExploreProducts, onDiscussProject, onSkipTour }: HomeSpecimenProps) {
+export function HomeSpecimen({ onExploreProducts, onDiscussProject, onSkipTour, staticPresentation }: HomeSpecimenProps) {
   const experienceRef = useRef<HTMLDivElement>(null);
   const heroSlotRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const stepsRef = useRef<HTMLOListElement>(null);
   const scrollProgress = useRef(-0.42);
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [nearHero, setNearHero] = useState(false);
   const [activeChapter, setActiveChapter] = useState(0);
-  const staticView = reducedMotion || webglUnavailable;
+  const staticView = staticPresentation || webglUnavailable;
   const usePhoto = useCallback(() => setWebglUnavailable(true), []);
-
-  useLayoutEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReducedMotion(preference.matches);
-    preference.addEventListener('change', update);
-    return () => preference.removeEventListener('change', update);
-  }, []);
 
   // Pre-warm the 3D module and off-thread Web Worker textures during idle time so mounting is instant.
   useEffect(() => {
     if (staticView) return;
     const warm = () => {
-      void loadSpecimenModule();
-      void prewarmSpecimenTextures(384, 384, 256);
+      void Promise.all([
+        loadSpecimenModule(),
+        import('../three/mushroomTextures').then(({ prewarmSpecimenTextures }) => prewarmSpecimenTextures()),
+      ]).catch(usePhoto);
     };
     const idleApi = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -86,7 +80,7 @@ export function HomeSpecimen({ onExploreProducts, onDiscussProject, onSkipTour }
     }
     const timer = window.setTimeout(warm, 320);
     return () => window.clearTimeout(timer);
-  }, [staticView]);
+  }, [staticView, usePhoto]);
 
   useEffect(() => {
     const slot = heroSlotRef.current;
@@ -111,14 +105,11 @@ export function HomeSpecimen({ onExploreProducts, onDiscussProject, onSkipTour }
     if (staticView || !experience || !slot || !layer || !stage || !steps || !first || !last) return;
 
     const documentTop = (node: Element) => node.getBoundingClientRect().top + window.scrollY;
-    const compact = () => window.matchMedia('(max-width: 760px)').matches;
     const stickyTop = () => Number.parseFloat(getComputedStyle(layer).top);
     const heroOffset = () => documentTop(slot) - documentTop(experience);
-    const chapterFocus = () => stickyTop() + (compact()
-      ? stage.offsetHeight + first.getBoundingClientRect().height / 2
-      : stage.offsetHeight / 2);
+    const chapterFocus = () => stickyTop() + stage.offsetHeight / 2;
     const chapterPoint = (node: Element) => documentTop(node) + node.getBoundingClientRect().height / 2 - chapterFocus();
-    const handoffPoint = () => compact() ? documentTop(slot) - stickyTop() : chapterPoint(first);
+    const handoffPoint = () => chapterPoint(first);
     const intro = { progress: 0 };
     const anatomy = { progress: 0 };
     let previousChapter = -1;

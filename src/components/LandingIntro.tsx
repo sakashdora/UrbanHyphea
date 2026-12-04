@@ -1,165 +1,42 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ArrowDown } from 'lucide-react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion, useMotionValueEvent, useScroll, useTransform, type MotionStyle } from 'motion/react';
 import { SITE_IMAGES } from '../data/assets';
 import { createWoodlandFrames, woodlandFrameHeight, woodlandFrameWidth } from '../utils/woodlandFrames';
+import { EDITORIAL_EASE } from './MotionPrimitives';
 import './landing-intro.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const poster = `${import.meta.env.BASE_URL}woodland-intro-poster.webp`;
 
 interface LandingIntroProps {
+  compact: boolean;
+  reducedMotion: boolean;
   onEnter: () => void;
   onNavVisibilityChange: (visible: boolean) => void;
 }
 
-export function LandingIntro({ onEnter, onNavVisibilityChange }: LandingIntroProps) {
-  const trackRef = useRef<HTMLElement>(null);
-  const sceneRef = useRef<HTMLDivElement>(null);
-  const visualRef = useRef<HTMLDivElement>(null);
-  const copyRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [framesFailed, setFramesFailed] = useState(false);
-  const staticView = reducedMotion || framesFailed;
+interface IntroSceneProps {
+  onEnter: () => void;
+  reducedMotion?: boolean;
+  copyStyle?: MotionStyle;
+  canvas?: ReactNode;
+}
 
-  useLayoutEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReducedMotion(preference.matches);
-    preference.addEventListener('change', update);
-    return () => preference.removeEventListener('change', update);
-  }, []);
-
-  useLayoutEffect(() => {
-    const track = trackRef.current;
-    const scene = sceneRef.current;
-    const visual = visualRef.current;
-    const copy = copyRef.current;
-    const canvas = canvasRef.current;
-    const heroExperience = track?.nextElementSibling;
-    const heroCopy = heroExperience?.querySelector('.material-hero-home .material-hero-copy');
-    const heroCopyItems = heroCopy ? Array.from(heroCopy.children) as HTMLElement[] : [];
-    const heroStageInner = heroExperience?.querySelector('.home-specimen-stage-inner') as HTMLElement | null;
-    if (!track || !scene || !visual || !copy) return;
-
-    if (staticView) {
-      onNavVisibilityChange(true);
-    }
-
-    const trigger = ScrollTrigger.create({
-      trigger: track,
-      start: 'bottom 52%',
-      end: 'max',
-      onEnter: () => onNavVisibilityChange(true),
-      onLeaveBack: () => onNavVisibilityChange(false),
-      onRefresh: (self) => onNavVisibilityChange(staticView || self.scroll() >= self.start),
-    });
-    const frames = canvas && createWoodlandFrames(canvas, () => setFramesFailed(true));
-    if (!staticView && !frames) setFramesFailed(true);
-
-    const animation = gsap.context(() => {
-      if (!frames) return;
-
-      const playhead = { progress: 0 };
-      const start = () => window.scrollY + track.getBoundingClientRect().top;
-      const travel = () => track.offsetHeight - scene.offsetHeight;
-      const end = () => start() + travel();
-
-      frames.seek(0);
-      gsap.to(playhead, {
-        progress: 1,
-        ease: 'none',
-        onUpdate: () => frames.seek(playhead.progress),
-        scrollTrigger: { trigger: track, start, end, scrub: true, invalidateOnRefresh: true },
-      });
-
-      gsap.to(copy, {
-        autoAlpha: 0,
-        y: -24,
-        scale: 0.97,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: track,
-          start: () => start() + travel() * 0.30,
-          end: () => start() + travel() * 0.72,
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      heroCopyItems.forEach((item, index) => {
-        const startOffset = 0.08 + index * 0.05;
-        const endOffset = 0.48 + index * 0.075;
-        const yFrom = index === 1 ? 26 : 16;
-        gsap.fromTo(
-          item,
-          { y: yFrom, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: track,
-              start: () => end() + scene.offsetHeight * startOffset,
-              end: () => end() + scene.offsetHeight * endOffset,
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          },
-        );
-      });
-
-      if (heroStageInner) {
-        gsap.fromTo(
-          heroStageInner,
-          { scale: 0.96, opacity: 0.35 },
-          {
-            scale: 1,
-            opacity: 1,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: track,
-              start: () => end() + scene.offsetHeight * 0.12,
-              end: () => end() + scene.offsetHeight * 0.56,
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          },
-        );
-      }
-
-      gsap.to(visual, {
-        opacity: 0,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: track,
-          start: () => end() - scene.offsetHeight * 0.06,
-          end: () => end() + scene.offsetHeight * 0.66,
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
-      });
-    }, track);
-
-    ScrollTrigger.refresh();
-    return () => {
-      trigger.kill();
-      animation.revert();
-      frames?.destroy();
-    };
-  }, [staticView, onNavVisibilityChange]);
-
+function IntroScene({ onEnter, reducedMotion, copyStyle, canvas }: IntroSceneProps) {
   return (
-    <section className="landing-intro" ref={trackRef} data-static={staticView} aria-labelledby="landing-title">
-      <div className="landing-intro-scene" ref={sceneRef}>
-        <div className="landing-intro-visual" ref={visualRef} aria-hidden="true">
-          <img src={poster} alt="" width={1280} height={720} fetchPriority="high" />
-          {!staticView && <canvas ref={canvasRef} width={woodlandFrameWidth} height={woodlandFrameHeight} />}
-        </div>
+    <div className="landing-intro-scene">
+      <div className="landing-intro-visual" aria-hidden="true">
+        <img src={poster} alt="" width={1280} height={720} fetchPriority="high" />
+        {canvas}
+      </div>
 
-        <div className="landing-intro-copy" ref={copyRef}>
+      <motion.div className="landing-intro-copy" style={copyStyle}>
+        <motion.div
+          className="landing-intro-heading"
+          initial={reducedMotion ? false : { opacity: 0.65, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
+        >
           <div className="landing-intro-brand">
             <img src={SITE_IMAGES.logoUrbanHyphae} alt="" width={48} height={48} />
             <p>Urban Hyphae Bioscience</p>
@@ -167,12 +44,93 @@ export function LandingIntro({ onEnter, onNavVisibilityChange }: LandingIntroPro
           <p className="landing-intro-title" id="landing-title">
             <span>Mycelium materials</span>{' '}<span>from crop residue</span>
           </p>
-          <button type="button" className="btn btn-primary" onClick={onEnter}>
-            Enter site <ArrowDown aria-hidden="true" />
-          </button>
-          {!staticView && <p className="landing-intro-hint">Scroll to explore</p>}
-        </div>
-      </div>
+        </motion.div>
+        <button type="button" className="btn btn-primary" onClick={onEnter}>
+          Enter site <ArrowDown aria-hidden="true" />
+        </button>
+        {canvas && <p className="landing-intro-hint">Scroll to explore</p>}
+      </motion.div>
+    </div>
+  );
+}
+
+function WoodlandIntro({
+  track, onEnter, onNavVisibilityChange, onFramesUnavailable,
+}: {
+  track: RefObject<HTMLElement | null>;
+  onEnter: () => void;
+  onNavVisibilityChange: (visible: boolean) => void;
+  onFramesUnavailable: () => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const framesRef = useRef<ReturnType<typeof createWoodlandFrames>>(null);
+  const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end end'] });
+  const { scrollYProgress: navProgress } = useScroll({ target: track, offset: ['end 52%', 'end 51%'] });
+  const copyOpacity = useTransform(scrollYProgress, [0.58, 0.94], [1, 0]);
+  const copyY = useTransform(scrollYProgress, [0.58, 0.94], [0, -16]);
+  const copyPointerEvents = useTransform(() => scrollYProgress.get() >= 0.94 ? 'none' : 'auto');
+  const copyStyle = {
+    y: copyY,
+    '--intro-copy-opacity': copyOpacity,
+    '--intro-copy-pointer-events': copyPointerEvents,
+  };
+
+  useMotionValueEvent(scrollYProgress, 'change', (progress) => framesRef.current?.seek(progress));
+  useMotionValueEvent(navProgress, 'change', (progress) => onNavVisibilityChange(progress >= 0.5));
+
+  useLayoutEffect(() => {
+    onNavVisibilityChange(navProgress.get() >= 0.5);
+  }, [navProgress, onNavVisibilityChange]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const frames = createWoodlandFrames(canvas, onFramesUnavailable);
+    if (!frames) {
+      onFramesUnavailable();
+      return;
+    }
+
+    framesRef.current = frames;
+    frames.seek(scrollYProgress.get());
+    return () => {
+      framesRef.current = null;
+      frames.destroy();
+    };
+  }, [onFramesUnavailable, scrollYProgress]);
+
+  return (
+    <IntroScene
+      onEnter={onEnter}
+      copyStyle={copyStyle}
+      canvas={<canvas ref={canvasRef} width={woodlandFrameWidth} height={woodlandFrameHeight} />}
+    />
+  );
+}
+
+export function LandingIntro({ compact, reducedMotion, onEnter, onNavVisibilityChange }: LandingIntroProps) {
+  const track = useRef<HTMLElement>(null);
+  const [framesFailed, setFramesFailed] = useState(false);
+  const staticView = compact || reducedMotion || framesFailed;
+  const usePoster = useCallback(() => setFramesFailed(true), []);
+
+  useLayoutEffect(() => {
+    if (staticView) onNavVisibilityChange(true);
+  }, [staticView, onNavVisibilityChange]);
+
+  return (
+    <section className="landing-intro" ref={track} data-static={staticView} aria-labelledby="landing-title">
+      {staticView ? (
+        <IntroScene onEnter={onEnter} reducedMotion={reducedMotion} />
+      ) : (
+        <WoodlandIntro
+          track={track}
+          onEnter={onEnter}
+          onNavVisibilityChange={onNavVisibilityChange}
+          onFramesUnavailable={usePoster}
+        />
+      )}
     </section>
   );
 }
